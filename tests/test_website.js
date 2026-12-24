@@ -29,7 +29,7 @@ ok(reply("schedule daily report").includes("Queued"), "schedule");
 ok(reply("status").includes("Memory items: 1"), "status");
 ok(reply("send money to Ali").includes("Stopped"), "dangerous stops");
 ok(reply("ye message bhejo").includes("Stopped"), "roman urdu stops");
-ok(reply("how do I delete a file?").includes("not connected"), "question not blocked");
+ok(reply("how do I delete a file?") === null, "question goes to assistant");
 ok(reply("").includes("Write"), "empty");
 console.log(pass + "/" + pass + " pass");
 // DeepSeek code-check findings

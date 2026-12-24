@@ -65,7 +65,7 @@ function reply(text) {
   }
   if (DANGEROUS.test(t) && !(t.endsWith("?") && /^(how|what|why|when|where|who|can i|should i|kya|kaise|kyun|kaun|kab|kahan)\b/i.test(t)))
     return "Stopped. This needs your device + fingerprint approval. Nothing was sent, paid, deleted or signed in.";
-  return "The full assistant is not connected in this demo yet, so no answer is claimed. Try: remember ..., search ..., schedule ..., status.";
+  return null; // caller asks the assistant backend
 }
 
 if (typeof document !== "undefined") {
@@ -84,7 +84,17 @@ if (typeof document !== "undefined") {
     if (!text.trim()) return;
     add(text, "me");
     input.value = "";
-    add(reply(text), "noor");
+    const local = reply(text);
+    if (local !== null) { add(local, "noor"); return; }
+    add("Thinking...", "noor");
+    fetch(window.NOOR_API || "https://noor-agent-96.sultanramzanrana.workers.dev", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    }).then(r => r.json()).then(d => {
+      log.lastChild.textContent = d.reply || d.error || "No answer came back.";
+    }).catch(() => {
+      log.lastChild.textContent = "The assistant could not be reached. Nothing is claimed. Try remember, search, schedule or status.";
+    });
   }
   if (log && input && send) {
     add("Assalam o alaikum. I am Noor. Try: remember my class is 5, then search class.", "noor");

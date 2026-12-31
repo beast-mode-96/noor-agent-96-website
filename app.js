@@ -3,7 +3,7 @@
 const memory = Object.create(null);
 const store = {get(key, fallback) { return memory[key] ?? fallback; }, set(key, value) { memory[key] = value; return true; }};
 const DANGEROUS = /\b(send|bhejo|bhej\s*do|buy|pay|spend|subscribe|khareedo|khareed|karido|delete|remove|cancel|mitao|hatao|login|log[\s-]?in|sign[\s-]?in)\b/i;
-const SECRET = /(api[_ ]?key|password|passwd|secret|token|recovery phrase)\s*[:=]|bearer\s+[A-Za-z0-9._-]{10,}|\b(gsk_|sk-|sk_live_|ghp_|xoxb-|AKIA)[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/i;
+const SECRET = /(api[_ ]?key|password|passwd|secret|token|recovery phrase)\s*(is\s+\S+|[:=])|bearer\s+[A-Za-z0-9._-]{10,}|\b(gsk_|sk-|sk_live_|ghp_|xoxb-|AKIA)[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/i;
 const norm = s => s.trim().replace(/\s+/g, " ").toLowerCase();
 const MAX_ITEM = 500, MAX_COUNT = 500;
 

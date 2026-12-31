@@ -20,7 +20,7 @@ global.localStorage = {
   getItem: k => (k in mem ? mem[k] : null),
   setItem: (k, v) => { mem[k] = v; }
 };
-const { reply } = require(path.join(root, "app.js"));
+const { reply, validGrant } = require(path.join(root, "app.js"));
 ok(reply("remember my class is 5").includes("Saved"), "remember");
 ok(reply("remember my class is 5").includes("Already"), "duplicate refused");
 ok(reply("search class").includes("class is 5"), "search");
@@ -40,10 +40,23 @@ ok(reply("schedule ").includes("Nothing"), "empty schedule");
 ok(reply("delete karo").includes("Stopped"), "delete karo stops");
 ok(reply("log in please").includes("Stopped"), "log in stops");
 ok(reply("export").includes("class is 5"), "export");
-ok(reply("clear all").includes("cleared"), "clear all");
+ok(reply("clear all").includes("confirm"), "clear requires confirmation");
+ok(reply("clear all confirm").includes("cleared"), "clear all");
 ok(reply("status").includes("Memory items: 0"), "cleared status");
 const app = fs.readFileSync(path.join(root, "app.html"), "utf8");
 ok(app.includes("Content-Security-Policy"), "csp");
 ok(app.includes('aria-live="polite"'), "aria live");
 ok(app.includes("<form"), "form submit");
-console.log("deepseek-check 12/12 pass");
+const popup={}, state="a".repeat(64), now=Date.now();
+const msg={source:popup,origin:"https://msr4096.com",data:{type:"msr:noor-grant",state,token:"noor_"+"A".repeat(43),expiresAt:now+120000}};
+ok(validGrant(msg,popup,state,now),"valid scoped grant");
+ok(!validGrant({...msg,origin:"https://evil.example"},popup,state,now),"wrong origin");
+ok(!validGrant({...msg,source:{}},popup,state,now),"wrong popup");
+ok(!validGrant(msg,popup,"wrong",now),"wrong state");
+ok(!validGrant({...msg,data:{...msg.data,token:"A".repeat(43)}},popup,state,now),"master token rejected");
+ok(!validGrant({...msg,data:{...msg.data,expiresAt:now-1}},popup,state,now),"expired grant rejected");
+ok(!validGrant({...msg,data:{...msg.data,expiresAt:now+3600000}},popup,state,now),"overlong grant rejected");
+ok(!Object.keys(mem).length,"no localStorage writes");
+ok(reply("my api_key: abcd").includes("Refused"),"secret refused for online commands");
+ok(app.includes('id="online-consent"')&&app.includes('id="msr-connect"'),"real integration controls");
+console.log(pass+"/"+pass+" checks passed");
